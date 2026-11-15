@@ -12,6 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a5d05307afc724544ba4cae507f1b0de, type: 3}
   m_Name: New Player Combat Data
   m_EditorClassIdentifier: Assembly-CSharp::PlayerCombatData
-  _attackInterval: 0.2
+  _attackInterval: 0.1
   _baseDamage: 0
   _attackRadius: 50

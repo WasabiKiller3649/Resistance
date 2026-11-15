@@ -17,6 +17,13 @@ public class PlayerController : MonoBehaviour, IDisposable, IDamageable
     [SerializeField] private float _decelerationFactor = 0.0f;
     [SerializeField] private float _decelerationTime = 0.0f;
 
+    [Header("ObjectPool")]
+    [SerializeField] private int _size = 0;
+
+    [Header("BulletFactory")]
+    [SerializeField] private PlayerBulletData _bulletData = default;
+    [SerializeField] private PlayerBullet _bulletPrefab = default;
+
     private PlayerCombat _combat = default;
     private ExPointContainer _exPointContainer = default;
     private ReactiveProperty<float> _health = default;
@@ -27,7 +34,12 @@ public class PlayerController : MonoBehaviour, IDisposable, IDamageable
 
     private void Awake()
     {
-        Initialize(new PlayerCombat(_combatData), new ExPointContainer());
+        IObjectFactory<PlayerBullet> bulletFactory = new PlayerBulletFactory(_bulletData, _bulletPrefab);
+        ObjectPool<PlayerBullet> bulletPool = new ObjectPool<PlayerBullet>(bulletFactory, _size);
+        PlayerCombat combat = new PlayerCombat(_combatData, bulletPool);
+
+
+        Initialize(combat, new ExPointContainer());
     }
 
     public PlayerController Initialize(PlayerCombat combat, ExPointContainer exPointContainer)
@@ -55,15 +67,7 @@ public class PlayerController : MonoBehaviour, IDisposable, IDamageable
         Move(moveInput, deltaTime);
 
         _combat.UpdateAttackInterval(deltaTime);
-        if(_combat.TryAttack(transform.position, _inputReceiver.IsAttackPress))
-        {
-            if(_moveSpeedDeceleration != null)
-            {
-                StopCoroutine(_moveSpeedDeceleration);
-            }
-
-            _moveSpeedDeceleration = StartCoroutine(ResetMoveSpeedFactor(_decelerationTime));
-        }
+        Attack(_inputReceiver.IsAttackPress);
     }
 
     private void Move(Vector2 input, float deltaTime)
@@ -88,5 +92,18 @@ public class PlayerController : MonoBehaviour, IDisposable, IDamageable
     public void TakeDamage(float damage)
     {
         _health.Value -= damage;
+    }
+
+    private void Attack(bool isAttackPressed)
+    {
+        if (_combat.TryAttack(transform.position, isAttackPressed))
+        {
+            if (_moveSpeedDeceleration != null)
+            {
+                StopCoroutine(_moveSpeedDeceleration);
+            }
+
+            _moveSpeedDeceleration = StartCoroutine(ResetMoveSpeedFactor(_decelerationTime));
+        }
     }
 }

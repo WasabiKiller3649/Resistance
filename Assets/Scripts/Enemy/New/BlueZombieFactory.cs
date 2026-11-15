@@ -17,7 +17,7 @@ public class BlueZombieFactory : IObjectFactory<BlueZombie>
     /// 新しく初期化済みのインスタンスを作成する
     /// </summary>
     /// <returns></returns>
-    public BlueZombie GetNewObject()
+    public BlueZombie GetNewObject(ObjectPool<BlueZombie> pool)
     {
         BlueZombie instance = MonoBehaviour.Instantiate(_zombiePrefab);
         instance = InitializeObject(instance);

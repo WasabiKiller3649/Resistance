@@ -3,13 +3,15 @@ using UnityEngine;
 public class PlayerCombat
 {
     private readonly PlayerCombatData _combatData = default;
+    private readonly ObjectPool<PlayerBullet> _bulletPool = default;
 
     private bool _canAttack = true;
     private float _elapsedTime = 0.0f;
 
-    public PlayerCombat(PlayerCombatData combatData)
+    public PlayerCombat(PlayerCombatData combatData, ObjectPool<PlayerBullet> bulletPool)
     {
         _combatData = combatData;
+        _bulletPool = bulletPool;
     }
 
     /// <summary>
@@ -50,9 +52,8 @@ public class PlayerCombat
         if (isAttackPressed &&
             TryGetTarget(playerPos, out IDamageable target, out Vector2 targetPos))
         {
-            float mouseAngle = AngleCalculator.GetAngleToTarget(playerPos, targetPos);
-
-            Debug.Log(mouseAngle);
+            PlayerBullet bullet = _bulletPool.ForcedGetObject();
+            Fire(bullet, playerPos, targetPos);
             _canAttack = false;
 
             return true;
@@ -88,5 +89,18 @@ public class PlayerCombat
         {
             return true;
         }
+    }
+
+    /// <summary>
+    /// íeÇéÀèoÇ∑ÇÈ
+    /// </summary>
+    /// <param name="bullet"></param>
+    private void Fire(PlayerBullet bullet, Vector2 playerPos, Vector2 targetPos)
+    {
+        Quaternion rotation = AngleCalculator.GetRotationToTarget(playerPos, targetPos);
+
+        bullet.Rotate(rotation);
+        bullet.SetPosition(playerPos);
+        bullet.Appearance();
     }
 }

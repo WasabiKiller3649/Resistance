@@ -1,5 +1,7 @@
-public interface IObjectFactory<T>
+using System;
+
+public interface IObjectFactory<T> where T : IDisposable
 {
-    public T GetNewObject();
+    public T GetNewObject(ObjectPool<T> pool);
     public T InitializeObject(T Tobject);
 }

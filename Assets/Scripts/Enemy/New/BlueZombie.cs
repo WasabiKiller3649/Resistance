@@ -1,8 +1,9 @@
+using System;
 using UnityEngine;
 using XqLua;
 using XqLua.Extension;
 
-public class BlueZombie : MonoBehaviour, IDamageable
+public class BlueZombie : MonoBehaviour, IDamageable, IDisposable
 {
     public IReactiveProperty<float> Health => _health;
 
@@ -22,6 +23,11 @@ public class BlueZombie : MonoBehaviour, IDamageable
         _health = new ReactiveProperty<float>(param.InitialeHealth).AddTo(_disposables);
 
         return this;
+    }
+
+    public void Dispose()
+    {
+        _disposables.Dispose();
     }
 
     private void Update()
